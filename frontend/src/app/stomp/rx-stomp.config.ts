@@ -2,7 +2,8 @@ import { RxStompConfig } from '@stomp/rx-stomp';
 
 export const myRxStompConfig: RxStompConfig = {
   // Which server?
-  brokerURL: 'ws://127.0.0.1:8080/ws',
+  // same host the page was loaded from; wss on https pages (browsers block ws:// there)
+  brokerURL: `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`,
 
   beforeConnect: (client) => {
     let guestId = localStorage.getItem('browserId');

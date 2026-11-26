@@ -29,6 +29,17 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+  frontend:
+    container_name: frontend
+    build:
+      context: ./frontend
+    image: frontend:latest
+    depends_on:
+      - api-gateway
+    ports:
+      - "80:80"
+    networks:
+      - yaw-network
   api-gateway:
     container_name: api-gateway
     build:

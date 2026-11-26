@@ -1,0 +1,25 @@
+# local: plain http on port 80; on Azure replace :80 with the domain to get automatic HTTPS
+:80 {
+    encode gzip
+
+    # prefix is kept (same as proxy.conf.json) - gateway routes start with /api
+    handle /api/* {
+        reverse_proxy api-gateway:8080
+    }
+    handle /ws* {
+        reverse_proxy api-gateway:8080
+    }
+
+    # Angular files; unknown paths fall back to index.html so the Angular router handles them
+    handle {
+        root * /srv
+        try_files {path} /index.html
+        file_server
+    }
+
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        -Server
+    }
+}
