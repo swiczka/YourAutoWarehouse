@@ -1,0 +1,26 @@
+// editor / control room stretch to the bottom of the window
+.page {
+    flex: 1 1 auto;
+}
+
+// control room: map on the left, orders on the right; stacks on narrow screens
+.control-room {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+}
+
+.hall {
+    flex: 999 1 800px;
+    min-width: 0;
+    border-right: var(--yaw-rule);
+}
+
+.side {
+    flex: 1 1 420px;
+    min-width: 0;
+}
+
+.side__feed {
+    border-top: var(--yaw-rule);
+}

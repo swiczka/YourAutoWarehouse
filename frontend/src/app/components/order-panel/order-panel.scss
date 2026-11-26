@@ -1,0 +1,150 @@
+:host {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.order-card {
+  // Flexbox na karcie, dzięki czemu gap: 16px wreszcie zadziała!
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Przełącznik dostawa/wydanie rozciągnięty na całą szerokość */
+.operation-type {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: var(--yaw-rule);
+
+  button {
+    height: var(--yaw-control-h); /* Każdy przycisk zajmuje po 50% szerokości */
+    border: none;
+    background: transparent;
+    color: var(--yaw-ink);
+    font: 700 13px var(--yaw-font);
+    letter-spacing: 0.5px;
+    cursor: pointer;
+
+    & + button {
+      border-left: var(--yaw-rule);
+    }
+
+    &.is-active {
+      background: var(--yaw-ink);
+      color: var(--yaw-cream);
+    }
+  }
+}
+
+.order-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+// heading of a group + its rows sit closer together than separate groups
+.packages-section,
+.stored-packages-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.packages-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.small-btn {
+  height: 36px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.package-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  label {
+    flex: 0 0 20px;
+    font-size: 13px;
+  }
+
+  input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.remove-btn {
+  flex: 0 0 var(--yaw-control-h);
+  padding: 0;
+}
+
+.counter {
+  font-size: 13px;
+}
+
+.no-packages-msg {
+  margin: 0;
+  padding: 12px 0;
+  font-size: 13px;
+  color: var(--yaw-muted);
+}
+
+.table-container {
+  max-height: 320px;
+  overflow: auto;
+  border: var(--yaw-rule);
+
+  // header stays visible while the list scrolls
+  thead tr {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  label {
+    display: block;
+    cursor: pointer;
+  }
+}
+
+.select-cell {
+  width: 44px;
+  padding: 0;
+  text-align: center;
+
+  input {
+    width: 18px;
+    height: 18px;
+    margin: 13px;
+    accent-color: var(--yaw-ink);
+    cursor: pointer;
+  }
+}
+
+.selected-row {
+  background: var(--yaw-tan-strong);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Przycisk wysłania zlecenia na dole */
+.submit-btn {
+  width: 100%;
+  height: 48px;
+  font-size: 14px;
+}

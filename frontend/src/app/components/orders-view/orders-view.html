@@ -1,0 +1,36 @@
+@if (loaded()) {
+    @if (orders().length === 0) {
+        <div class="empty">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"></path><path d="M3 7l9 4 9-4"></path><path d="M12 11v10"></path></svg>
+            <span class="empty__title">{{ orderType() === 'outbound' ? 'BRAK ZLECEŃ WYDANIA' : 'BRAK ZLECEŃ DOSTAWY' }}</span>
+            <span>Zleć pierwsze, a pojawi się tutaj.</span>
+            <button type="button" class="yaw-btn" (click)="orderFirst.emit()">+ NOWE ZLECENIE</button>
+        </div>
+    } @else {
+        <div class="order-table yaw-scroll">
+            <table class="yaw-table yaw-table--dark">
+                <thead>
+                    <tr><th>ID</th><th>Firma</th><th>Utworzono</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    @for (order of orders(); track order.id) {
+                        @let status = statusView(order.status);
+                        <tr [class.row-is-clicked]="clickedOrder()?.id === order.id">
+                            <td class="id-cell">
+                                <button type="button" class="order-link yaw-num" (click)="clickedOrder.set(order)"
+                                    [attr.aria-label]="'Pokaż paczki zlecenia ' + order.id">#{{ order.id }}</button>
+                            </td>
+                            <td class="yaw-num">{{ order.companyId }}</td>
+                            <td class="nowrap">{{ order.createdAt | date: 'd MMM, HH:mm' }}</td>
+                            <td><span class="yaw-chip" [class]="'yaw-chip--' + status.variant">{{ status.label }}</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (clickedOrder(); as order) {
+            <app-order-packages [orderId]="order.id" [orderType]="orderType() === 'outbound' ? 'outbound' : 'inbound'"></app-order-packages>
+        }
+    }
+}
