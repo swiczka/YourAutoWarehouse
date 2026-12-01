@@ -1,6 +1,7 @@
 package io.swiczka.github.apiforklift.client;
 
 import io.swiczka.github.sharedcommon.dto.WarehouseLayoutDto;
+import io.swiczka.github.sharedcommon.security.InternalTokenFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,9 +17,11 @@ public class WarehouseLayoutClient {
     private static final Logger log = LoggerFactory.getLogger(WarehouseLayoutClient.class);
     private final RestClient restClient;
 
-    public WarehouseLayoutClient(@Value("${warehouse.api.base-url}") final String baseUrl) {
+    public WarehouseLayoutClient(@Value("${warehouse.api.base-url}") final String baseUrl,
+                                 @Value("${internal.token}") final String internalToken) {
         this.restClient = RestClient.builder()
                 .baseUrl(baseUrl)
+                .defaultHeader(InternalTokenFilter.INTERNAL_TOKEN_HEADER, internalToken)
                 .build();
     }
 

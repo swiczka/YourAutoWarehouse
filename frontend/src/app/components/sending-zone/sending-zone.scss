@@ -1,0 +1,32 @@
+// tile glued to the top-right corner of the map, 2 x 2 cells
+:host {
+  position: absolute;
+  right: calc(var(--grid-cell-size) * -2);
+  // -2px = the grid's border, so the tile lines up with the grid's outer edge
+  top: -2px;
+  width: calc(var(--grid-cell-size) * 2);
+  height: calc((var(--grid-cell-size) * 2) + 3px);
+
+  &.is-open {
+    z-index: 20;
+  }
+}
+
+.zone {
+  border-left: none;
+  background: var(--yaw-ink);
+  color: var(--yaw-cream);
+}
+
+.badge {
+  right: -12px;
+  background: var(--yaw-accent);
+  color: var(--yaw-ink);
+}
+
+.popup {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 400px;
+}

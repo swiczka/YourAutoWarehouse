@@ -1,0 +1,102 @@
+<div class="order-card">
+  <!-- Wybór typu: Dostawa / Wydanie -->
+  <div class="operation-type" role="group" aria-label="Typ zlecenia">
+    <button type="button" [class.is-active]="orderType() === 'Inbound'" [attr.aria-pressed]="orderType() === 'Inbound'" (click)="orderType.set('Inbound')">DOSTAWA</button>
+    <button type="button" [class.is-active]="orderType() === 'Outbound'" [attr.aria-pressed]="orderType() === 'Outbound'" (click)="orderType.set('Outbound')">WYDANIE</button>
+  </div>
+
+  <!-- FORMULARZ DOSTAWY (INBOUND) -->
+  @if (orderType() === 'Inbound') {
+    <form [formGroup]="inboundForm" (ngSubmit)="submitInbound()" class="order-form">
+      <div class="field">
+        <label for="inbound-company" class="yaw-label">ID firmy</label>
+        <input id="inbound-company" class="yaw-input" placeholder="np. 67" formControlName="companyId">
+      </div>
+
+      <!-- Sekcja dynamicznych paczek -->
+      <div class="packages-section" formArrayName="packageNames">
+        <div class="packages-header">
+          <span class="yaw-label">PACZKI (<span class="yaw-num">{{ inboundPackages.length }}</span>)</span>
+          <button type="button" class="yaw-btn yaw-btn--outline small-btn" (click)="addInboundPackage()">+ Dodaj paczkę</button>
+        </div>
+
+        @for (packageControl of inboundPackages.controls; track $index; let i = $index) {
+          <div class="package-row">
+            <label class="yaw-num" [for]="'package-' + i">{{ i + 1 }}</label>
+            <input class="yaw-input" [id]="'package-' + i" placeholder="np. Opony 205/55" [formControlName]="i">
+            <button type="button" class="yaw-btn yaw-btn--outline remove-btn" (click)="removeInboundPackage(i)" [attr.aria-label]="'Usuń paczkę ' + (i + 1)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+            </button>
+          </div>
+        }
+      </div>
+
+      <button type="submit" class="yaw-btn submit-btn" [disabled]="!inboundForm.valid">
+        PRZYJMIJ DOSTAWĘ
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </button>
+    </form>
+  }
+
+  <!-- FORMULARZ WYDANIA (OUTBOUND) -->
+  @if (orderType() === 'Outbound') {
+    <form [formGroup]="outboundForm" (ngSubmit)="submitOutbound()" class="order-form">
+      <div class="field">
+        <label for="outbound-company" class="yaw-label">ID firmy</label>
+        <input id="outbound-company" class="yaw-input" placeholder="np. 67" formControlName="companyId">
+      </div>
+
+      <div class="stored-packages-section">
+        <div class="packages-header">
+          <span class="yaw-label">Paczki na półkach</span>
+          <span class="counter">Zaznaczono <span class="yaw-num">{{ selectedCount() }}</span> z <span class="yaw-num">{{ storedPackages().length }}</span></span>
+        </div>
+
+        @if (storedPackages().length === 0) {
+          <p class="no-packages-msg">Brak paczek w magazynie gotowych do wydania.</p>
+        } @else {
+          <div class="table-container yaw-scroll">
+            <table class="yaw-table yaw-table--dark">
+              <thead>
+                <tr>
+                  <!-- Select Checkbox Column -->
+                  <th class="select-cell">
+                    <input type="checkbox" (change)="toggleAllRows()"
+                           [checked]="isAllSelected()"
+                           [indeterminate]="selectedCount() > 0 && !isAllSelected()"
+                           aria-label="Zaznacz wszystkie paczki">
+                  </th>
+                  <!-- ID Column -->
+                  <th>ID</th>
+                  <!-- Name Column -->
+                  <th>Nazwa</th>
+                  <!-- Coords Column -->
+                  <th>Półka</th>
+                  <th>Przyjęto w</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of storedPackages(); track row.id) {
+                  <tr [class.selected-row]="selection.isSelected(row)">
+                    <td class="select-cell">
+                      <input type="checkbox" [id]="'pick-' + row.id" (change)="selection.toggle(row)" [checked]="selection.isSelected(row)">
+                    </td>
+                    <td class="yaw-num"><label [for]="'pick-' + row.id">{{ row.id }}</label></td>
+                    <td><label [for]="'pick-' + row.id">{{ row.name }}</label></td>
+                    <td class="yaw-num nowrap">({{ row.x }}, {{ row.y }})</td>
+                    <td class="yaw-num">#{{ row.inboundOrderId }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+
+      <button type="submit" class="yaw-btn submit-btn" [disabled]="!outboundForm.valid || selectedCount() === 0">
+        ZLEĆ WYDANIE PACZEK ({{ selectedCount() }})
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </button>
+    </form>
+  }
+</div>

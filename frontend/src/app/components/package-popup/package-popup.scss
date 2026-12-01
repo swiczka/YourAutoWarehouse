@@ -1,0 +1,7 @@
+// opens just below the clicked shelf
+:host {
+  position: absolute;
+  z-index: 20;
+  width: 340px;
+  transform: translateY(calc(100% + 4px));
+}
