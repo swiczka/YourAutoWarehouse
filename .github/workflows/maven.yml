@@ -6,7 +6,7 @@
 # separate terms of service, privacy policy, and support
 # documentation.
 
-name: Java CI with Maven
+name: CI
 
 on:
   push:
@@ -59,6 +59,7 @@ jobs:
       contents: read
       packages: write
     strategy:
+      fail-fast: false        # every service gets scanned even if one fails
       matrix:
         include:
           - { service: api-gateway,   context: . }
