@@ -13,6 +13,9 @@ describe('Gridcell', () => {
 
     fixture = TestBed.createComponent(Gridcell);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('coordinate', { x: 0, y: 0 });
+    fixture.componentRef.setInput('allowedDirections', new Set());
+    fixture.componentRef.setInput('package', null);
     await fixture.whenStable();
   });
 

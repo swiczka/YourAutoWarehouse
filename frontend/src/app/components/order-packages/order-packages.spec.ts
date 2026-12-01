@@ -13,6 +13,8 @@ describe('OrderPackages', () => {
 
     fixture = TestBed.createComponent(OrderPackages);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('orderId', 1);
+    fixture.componentRef.setInput('orderType', 'inbound');
     await fixture.whenStable();
   });
 

@@ -13,6 +13,7 @@ describe('OrdersView', () => {
 
     fixture = TestBed.createComponent(OrdersView);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('layoutId', 1);
     await fixture.whenStable();
   });
 

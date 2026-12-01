@@ -13,6 +13,7 @@ describe('Gridcell', () => {
 
     fixture = TestBed.createComponent(EditGridCell);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('coordinate', { x: 0, y: 0 });
     await fixture.whenStable();
   });
 

@@ -13,6 +13,7 @@ describe('Forklift', () => {
 
     fixture = TestBed.createComponent(Forklift);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('id', 1);
     await fixture.whenStable();
   });
 
