@@ -1,0 +1,8 @@
+#cloud-config
+# Runs once on the first boot of the VM (embedded by main.bicep). Ubuntu 24.04 packages.
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+runcmd:
+  - systemctl enable --now docker

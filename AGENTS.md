@@ -155,7 +155,11 @@ Azure budget: ~78 USD of credits.
 ### Decisions (and why)
 
 - No Kubernetes/AKS: not required by the topic, too expensive for the budget.
-- Azure target: one VM (B2ms) with docker compose; PostgreSQL Flexible Server in a private subnet (VNet
+- Subscription: Azure for Students, a policy allows only uaenorth, swedencentral, italynorth, germanywestcentral,
+  centralindia. Chosen: `swedencentral` (cheapest of the EU ones, v2 B-series available there; old B2ms/B2s are not).
+- Azure target: one VM (`Standard_B2as_v2`, 2 vCPU / 8 GB, ~0.078 USD/h) with docker compose;
+  Postgres Flexible `Standard_B1ms` (~0.02 USD/h). Running only while working: VM deallocate + Postgres stop,
+  for longer breaks delete the resource group and recreate it from Bicep. Infra as Bicep, the portal only to inspect. PostgreSQL Flexible Server in a private subnet (VNet
   integration, TLS enforced); Key Vault + VM Managed Identity for secrets; NSG; auto-shutdown and budget alerts.
   Avoid Bastion, Azure Firewall, Application Gateway, NAT Gateway (cost). Azure SQL is SQL Server - not used.
 - Caddy as the single entry point (frontend files + reverse proxy + automatic HTTPS on Azure). Same origin,
@@ -180,10 +184,21 @@ Azure budget: ~78 USD of credits.
      `github.event.repository.default_branch`, not a hardcoded branch name.
    - Status: workflow written by the user (jobs `backend-test`, `frontend-test` with `ng test --watch=false`,
      `publish-docker` with `matrix.include` of service + context, local build with `load: true`, Trivy on the
-     local image, login + `docker push --all-tags` only on the default branch). Not yet run on GitHub.
-     Smoke tests with `docker compose up` still to do.
+     local image, login + `docker push --all-tags` only on the default branch, matrix `fail-fast: false`).
+     First PR monorepo -> monorepo-master is green. Trivy blocked it twice, which was fixed: spring-webmvc CVEs
+     (`spring-framework.version` 7.0.9 property in the root pom - drop it once Spring Boot ships 7.0.9+), caddy
+     image CVEs (`caddy:2.11.9-alpine` + `apk upgrade`). Frontend default specs now set required inputs.
+     Smoke tests with `docker compose up` still to do. GHCR packages are private (Azure VM will need pull access).
 2. Branch protection on `monorepo-master` (required checks, no direct pushes).
-3. Azure: Bicep infra, OIDC federated credential (no Azure secrets in GitHub), deploy via
+3. Azure: Bicep infra in `infra/main.bicep`, written step by step (done: VNet 10.0.0.0/16, subnet `vm`
+   10.0.1.0/24 with NSG allowing only 80/443 from the internet, subnet `db` 10.0.2.0/24 delegated to Postgres;
+   VM `Standard_B2as_v2` Ubuntu 24.04 with system-assigned managed identity, static public IP with a DNS label
+   (for Caddy HTTPS), SSH key login only (port 22 closed in NSG), cloud-init `infra/cloud-init.yaml` installs
+   docker + compose, daily auto-shutdown 22:00 CET, disk/NIC deleted together with the VM;
+   compiles, not deployed yet; next: Postgres + private DNS, Key Vault).
+   To solve on Azure: compose networks `app`/`data` are `internal: true` (no route out of the VM), so the APIs
+   cannot reach Azure Postgres at 10.0.2.x - `data` needs to be a non-internal network (or similar) on Azure.
+   Then:  OIDC federated credential (no Azure secrets in GitHub), deploy via
    `az vm run-command` (no SSH / port 22), secrets from Key Vault into `.env`, GitHub environment `production`
    with required approval, rollback = redeploy a previous SHA + automatic rollback when the health check fails.
 4. Optional: `REVOKE CONNECT ... FROM PUBLIC` in Postgres, Redis password/ACL, non-root containers,
