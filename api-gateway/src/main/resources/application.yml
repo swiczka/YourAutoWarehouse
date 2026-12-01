@@ -1,6 +1,9 @@
 server:
   port: 8080
 
+internal:
+  token: ${INTERNAL_TOKEN}
+
 warehouse:
   api:
     base-url: http://${WAREHOUSE_HOST:localhost}:8082
@@ -37,12 +40,21 @@ spring:
               predicates:
                 - Path=/api/order/**,/api/order
               uri: http://${ORDER_HOST:localhost}:8081
+              filters:
+                # Set (not Add) overwrites any token a browser might send
+                - SetRequestHeader=X-Internal-Token, ${internal.token}
             - id: warehouse
               predicates:
                 - Path=/api/warehouse/**,/api/warehouse,/api/package/**,/api/package
               uri: http://${WAREHOUSE_HOST:localhost}:8082
+              filters:
+                # Set (not Add) overwrites any token a browser might send
+                - SetRequestHeader=X-Internal-Token, ${internal.token}
             - id: forklift
               predicates:
                 - Path=/api/forklift/**,/api/forklift
               uri: http://${FORKLIFT_HOST:localhost}:8083
+              filters:
+                # Set (not Add) overwrites any token a browser might send
+                - SetRequestHeader=X-Internal-Token, ${internal.token}
 

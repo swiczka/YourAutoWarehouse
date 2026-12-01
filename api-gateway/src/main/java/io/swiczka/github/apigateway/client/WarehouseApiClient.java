@@ -2,6 +2,7 @@ package io.swiczka.github.apigateway.client;
 
 import io.swiczka.github.apigateway.exceptions.WarehouseApiException;
 import io.swiczka.github.sharedcommon.dto.LayoutOwnerDto;
+import io.swiczka.github.sharedcommon.security.InternalTokenFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,8 +24,12 @@ public class WarehouseApiClient {
     private final RestClient restClient;
 
     @Autowired
-    public WarehouseApiClient(@Value("${warehouse.api.base-url}") final String baseUrl) {
-        this(RestClient.builder().baseUrl(baseUrl).build());
+    public WarehouseApiClient(@Value("${warehouse.api.base-url}") final String baseUrl,
+                              @Value("${internal.token}") final String internalToken) {
+        this(RestClient.builder()
+                .baseUrl(baseUrl)
+                .defaultHeader(InternalTokenFilter.INTERNAL_TOKEN_HEADER, internalToken)
+                .build());
     }
 
     WarehouseApiClient(final RestClient restClient) {
